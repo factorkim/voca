@@ -373,7 +373,7 @@ h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
 .wans{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
 .hint{margin-top:10px;max-width:34ch;text-wrap:balance}
 .wres{font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--sunk);margin-bottom:4px}
-.wres.right{color:var(--mk-r)}.wres.close{color:var(--mk-c)}.wres.wrong{color:var(--mk-w)}.wres.unknown{color:var(--ink2)}
+.wres.right{color:var(--mk-r)}.wres.close{color:var(--mk-c)}.wres.wrong{color:var(--mk-w)}.wres.unknown{color:var(--ink2)}.wres.known{color:var(--mk-k)}
 .typed{font-family:var(--font-head);letter-spacing:.08em}
 .wdock{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .wdock .btn{min-height:48px}
@@ -392,3 +392,10 @@ h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
 
 .spk{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
 .srcnote{font-size:11.5px;color:var(--ink3);min-height:1em;text-align:center;max-width:26ch}
+
+/* 쓰기 퀴즈: 흐린 힌트 글자(직접 입력해야 해요)와 미리 보는 평가 버튼 */
+.pat .lt.hint{color:var(--ink3);opacity:.55;border-color:var(--accent)}
+.pat .lt.hint.cur{opacity:.8}
+.wrates{margin-bottom:8px}
+.wcheck{min-height:50px}
+.kb-open .wrates .rate{min-height:46px;padding:4px 2px}
