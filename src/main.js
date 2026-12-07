@@ -627,7 +627,7 @@ function exHtml(ex, en) {
 }
 
 /* ---------- 쓰기 퀴즈 ---------- */
-// 뜻을 보고 영어 단어를 써요. 첫 글자를 뺀 나머지 중에서 무작위로 두 글자(4글자 이하면 한 글자)를 알려 주고, 나머지 빈칸을 입력해요. 시간 제한은 없어요.
+// 뜻을 보고 영어 단어를 써요. 첫 글자를 뺀 나머지 중에서 무작위로 두 글자(4글자 이하면 한 글자)를 흐리게 힌트로 보여 주고, 힌트 글자까지 포함해 단어 전체를 직접 입력해요. 시간 제한은 없어요.
 // 알려 주는 글자는 카드가 나올 때마다 새로 뽑고, 같은 카드를 보는 동안은 그대로예요.
 const wShown = new Map();
 function writeInfo(w) {
@@ -640,10 +640,8 @@ function writeInfo(w) {
     while (pick.length < k && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     wShown.set(w.id, pick);
   }
-  const shown = new Set(pick);
-  const hidden = li.filter((i) => !shown.has(i));
-  if (!hidden.length) return null;
-  return { chars, hidden, shown, exp: hidden.map((i) => chars[i].toLowerCase()).join(''), n: hidden.length, two: li.length > 4, plain: li.length === chars.length };
+  const shown = new Set(pick);   // 흐리게 보여 주는 힌트 글자 (이 글자도 직접 입력해야 해요)
+  return { chars, shown, exp: li.map((i) => chars[i].toLowerCase()).join(''), n: li.length, two: li.length > 4, plain: li.length === chars.length };
 }
 // 맞은 글자 수로 채점해요: 전부 맞으면 맞았음, 절반 이상 맞으면 비슷함, 그보다 적으면 틀림
 function gradeWrite(info, typed) {
@@ -654,10 +652,11 @@ function patternHtml(info, res, typed) {
   let k = 0; const cur = typed ? typed.length : 0;
   return info.chars.map((ch, i) => {
     if (ch === ' ') return '<span class="gap"></span>';
-    if (!/[A-Za-z]/.test(ch) || info.shown.has(i)) return '<span class="lt fix">' + esc(ch) + '</span>';
+    if (!/[A-Za-z]/.test(ch)) return '<span class="lt fix">' + esc(ch) + '</span>';
     const j = k++;
     if (res) return '<span class="lt ' + (res.typed[j] === info.exp[j] ? 'ok' : 'no') + '">' + esc(ch) + '</span>';
     if (typed && typed[j]) return '<span class="lt filled">' + esc(typed[j]) + '</span>';
+    if (info.shown.has(i)) return '<span class="lt hint' + (j === cur ? ' cur' : '') + '">' + esc(ch) + '</span>';   // 흐린 힌트 글자
     return '<span class="lt blank' + (j === cur ? ' cur' : '') + '"></span>';
   }).join('');
 }
@@ -752,10 +751,10 @@ function answerExtras(w, c) {
 function writeCard(bar, w, c, tags) {
   const info = writeInfo(w), pos = w.pos ? '<p class="pos">' + esc(w.pos) + '</p>' : '';
   if (!ui.held) {
-    const hint = '무작위 ' + (info.two ? '두 글자' : '한 글자') + '가 주어져요(첫 글자는 빼고). 빈칸 ' + info.n + '글자를 키보드로 바로 써요.' + (info.plain ? '' : ' (띄어쓰기·하이픈은 빼고)') + ' 시간 제한은 없어요.';
+    const hint = '흐린 글자 ' + (info.two ? '두 개' : '한 개') + '가 힌트예요. 힌트 글자까지 포함해 ' + info.n + '글자를 모두 키보드로 직접 써요.' + (info.plain ? '' : ' (띄어쓰기·하이픈은 빼고)') + ' 시간 제한은 없어요.';
     return bar + '<section class="card">' + tags + '<div class="front"><p class="eyebrow">뜻을 보고 영어로 써 보세요</p><h1 class="head-ko">' + esc(w.ko) + '</h1>' + pos +
-      '<label class="pat" id="pat" for="wans" role="img" aria-label="' + esc('힌트: ' + info.chars.map((ch, i) => (info.shown.has(i) || !/[A-Za-z]/.test(ch) ? ch : '빈칸')).join(' ')) + '">' + patternHtml(info, null, ui.wtext) + '</label>' +
-      '<input id="wans" class="wans" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="' + info.n + '" aria-label="빈칸에 들어갈 ' + info.n + '글자" value="' + esc(ui.wtext) + '">' +
+      '<label class="pat" id="pat" for="wans" role="img" aria-label="' + esc('힌트: ' + info.chars.map((ch, i) => (info.shown.has(i) || !/[A-Za-z]/.test(ch) ? ch : '빈칸')).join(' ') + ' (힌트 글자도 직접 입력)') + '">' + patternHtml(info, null, ui.wtext) + '</label>' +
+      '<input id="wans" class="wans" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="' + info.n + '" aria-label="단어 전체 ' + info.n + '글자" value="' + esc(ui.wtext) + '">' +
       '<p class="muted small hint">' + esc(hint) + '</p></div></section>';
   }
   const res = ui.wres, now = Date.now();
@@ -809,7 +808,12 @@ function viewDock() {
   if (ui.route !== 'study' || !ui.session || !ui.cur) return '';
   if (ui.curQuiz === 'write') {
     if (ui.held) return '<button class="btn primary block" data-act="wNext">다음</button><p class="keys">Enter 키나 스페이스로도 넘어가요</p>';
-    return '<div class="wdock"><button class="btn" data-act="wUnknown">몰랐음</button><button class="btn" data-act="wKnown">알고 있음</button></div><button class="btn primary block" data-act="wCheck">정답 확인</button><p class="keys">입력한 뒤 Enter 키로도 확인해요</p>';
+    // 다섯 가지 평가를 미리 보여 줘요: 몰랐음·알고 있음은 바로 누를 수 있고, 틀림·비슷함·맞았음은 '정답 확인'에서 맞은 글자 수로 정해져요
+    const now = Date.now(), c = CARDS.get(ui.cur) || blank();
+    return '<div class="rates wrates" role="group" aria-label="평가와 다음 복습 시점 미리보기">' + RATINGS.map((d) => {
+      const live = d.key === 'unknown' || d.key === 'known';
+      return '<button class="rate ' + d.key + (live ? '' : ' preview') + '"' + (live ? ' data-act="' + (d.key === 'unknown' ? 'wUnknown' : 'wKnown') + '"' : ' disabled aria-disabled="true"') + '><span class="rl">' + d.label + '</span><span class="rv">' + esc(fmtDue(schedule(c, d.key, now, { scale: SET.scale }), now)) + '</span></button>';
+    }).join('') + '</div><button class="btn primary block wcheck" data-act="wCheck">정답 확인</button><p class="keys">틀림·비슷함·맞았음은 맞은 글자 수로 정해져요 · Enter 키로도 확인해요</p>';
   }
   if (!ui.revealed) return '<button class="btn primary block" data-act="reveal">정답 보기</button><p class="keys">스페이스 키로도 볼 수 있어요</p>';
   const now = Date.now(), c = CARDS.get(ui.cur) || blank();

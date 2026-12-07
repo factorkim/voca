@@ -392,3 +392,11 @@ h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
 
 .spk{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
 .srcnote{font-size:11.5px;color:var(--ink3);min-height:1em;text-align:center;max-width:26ch}
+
+/* 쓰기 퀴즈: 흐린 힌트 글자(직접 입력해야 해요)와 미리 보는 평가 버튼 */
+.pat .lt.hint{color:var(--ink3);opacity:.55;border-color:var(--accent)}
+.pat .lt.hint.cur{opacity:.8}
+.wrates{margin-bottom:8px}
+.wrates .rate.preview{opacity:.5;cursor:default;pointer-events:none}
+.wcheck{min-height:50px}
+.kb-open .wrates .rate{min-height:46px;padding:4px 2px}
