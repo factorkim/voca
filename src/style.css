@@ -373,7 +373,7 @@ h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
 .wans{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
 .hint{margin-top:10px;max-width:34ch;text-wrap:balance}
 .wres{font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--sunk);margin-bottom:4px}
-.wres.right{color:var(--mk-r)}.wres.close{color:var(--mk-c)}.wres.wrong{color:var(--mk-w)}.wres.unknown{color:var(--ink2)}
+.wres.right{color:var(--mk-r)}.wres.close{color:var(--mk-c)}.wres.wrong{color:var(--mk-w)}.wres.unknown{color:var(--ink2)}.wres.known{color:var(--mk-k)}
 .typed{font-family:var(--font-head);letter-spacing:.08em}
 .wdock{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .wdock .btn{min-height:48px}
@@ -397,6 +397,5 @@ h2{font-size:15px;font-weight:700;letter-spacing:-.01em}
 .pat .lt.hint{color:var(--ink3);opacity:.55;border-color:var(--accent)}
 .pat .lt.hint.cur{opacity:.8}
 .wrates{margin-bottom:8px}
-.wrates .rate.preview{opacity:.5;cursor:default;pointer-events:none}
 .wcheck{min-height:50px}
 .kb-open .wrates .rate{min-height:46px;padding:4px 2px}
